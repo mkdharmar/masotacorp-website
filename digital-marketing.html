@@ -124,7 +124,7 @@
       </p>
       <div class="dm-actions">
         <a href="#plans" class="dm-btn-blue">View Monthly Packages</a>
-        <a href="#invoice-report" class="dm-btn-wa">WhatsApp Invoice &amp; Report Tool</a>
+        <a href="contact.html" class="dm-btn-outline">Request a Proposal</a>
       </div>
     </div>
   </section>
@@ -150,7 +150,7 @@
               <li>Monthly GBP report (Calls, Directions &amp; Search Views)</li>
             </ul>
           </div>
-          <a href="#invoice-report" class="dm-btn-outline select-plan-btn" data-plan="Starter">Select Starter (&#8377;1,499/mo)</a>
+          <a href="contact.html" class="dm-btn-outline">Get Started (&#8377;1,499/mo)</a>
         </article>
 
         <article class="dm-card featured">
@@ -167,7 +167,7 @@
               <li>Monthly Search, Website Traffic &amp; Lead Report via WhatsApp</li>
             </ul>
           </div>
-          <a href="#invoice-report" class="dm-btn-blue select-plan-btn" data-plan="Growth">Select Growth (&#8377;4,999/mo)</a>
+          <a href="contact.html" class="dm-btn-blue">Get Started (&#8377;4,999/mo)</a>
         </article>
 
         <article class="dm-card">
@@ -184,99 +184,37 @@
               <li>Priority WhatsApp support + monthly competitor &amp; keyword audit</li>
             </ul>
           </div>
-          <a href="#invoice-report" class="dm-btn-outline select-plan-btn" data-plan="Pro">Select Pro (&#8377;9,999/mo)</a>
+          <a href="contact.html" class="dm-btn-outline">Get Started (&#8377;9,999/mo)</a>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="dm-section alt" id="invoice-report">
+  <section class="dm-section alt">
     <div class="dm-wrap">
       <div class="dm-head">
-        <h2>WhatsApp Invoice &amp; Monthly Performance Report Sender</h2>
-        <p>Fill in your client's plan and monthly metrics collected from Google Business Profile, GA4, and Search Console — then send the itemized invoice and monthly report directly to their WhatsApp in one click.</p>
+        <h2>How Monthly Reporting &amp; Billing Works</h2>
+        <p>Simple, transparent local marketing with zero lock-in — built for busy business owners.</p>
       </div>
-
-      <div class="dm-tool-grid">
-        <div class="dm-panel no-print">
-          <div class="dm-form-grid">
-            <div class="dm-field">
-              <label for="client-preset">Quick-Fill Client</label>
-              <select id="client-preset">
-                <option value="custom">Custom / New Client</option>
-                <option value="annai">Annai 3D Wheel Alignment</option>
-                <option value="growell">Growell Multi Brand Mattress Showroom</option>
-                <option value="yuvan">Yuvan Furnitures / UVAA</option>
-              </select>
-            </div>
-            <div class="dm-field">
-              <label for="plan-select">Monthly Plan</label>
-              <select id="plan-select">
-                <option value="Starter">Starter — &#8377;1,499 / month</option>
-                <option value="Growth" selected>Growth — &#8377;4,999 / month</option>
-                <option value="Pro">Pro — &#8377;9,999 / month</option>
-              </select>
-            </div>
-            <div class="dm-field">
-              <label for="client-name">Client Business Name</label>
-              <input id="client-name" type="text" value="Annai 3D Wheel Alignment Centre" placeholder="Business Name">
-            </div>
-            <div class="dm-field">
-              <label for="client-phone">Client WhatsApp Number (with 91)</label>
-              <input id="client-phone" type="tel" value="919751778004" placeholder="91XXXXXXXXXX">
-            </div>
-            <div class="dm-field">
-              <label for="billing-month">Billing Month</label>
-              <input id="billing-month" type="text" value="December 2026" placeholder="e.g. December 2026">
-            </div>
-            <div class="dm-field">
-              <label for="invoice-no">Invoice Number</label>
-              <input id="invoice-no" type="text" value="MC-DMC-2026-001">
-            </div>
-            <div class="dm-field">
-              <label for="upi-id">Your UPI ID (for Invoice)</label>
-              <input id="upi-id" type="text" placeholder="yourname@okaxis (optional)">
-            </div>
-            <div class="dm-field">
-              <label for="due-date">Due Date / Payment Status</label>
-              <input id="due-date" type="text" value="Due on 1st of Month">
-            </div>
-
-            <div class="dm-field">
-              <label for="m-views">GBP Search &amp; Map Views</label>
-              <input id="m-views" type="text" value="0" placeholder="e.g. 1,240">
-            </div>
-            <div class="dm-field">
-              <label for="m-calls">Customer Calls + Directions</label>
-              <input id="m-calls" type="text" value="0" placeholder="e.g. 42 calls / 68 directions">
-            </div>
-            <div class="dm-field">
-              <label for="m-web">Website Visits / Search Clicks</label>
-              <input id="m-web" type="text" value="0" placeholder="e.g. 185 visits">
-            </div>
-            <div class="dm-field">
-              <label for="m-work">Posts &amp; Reviews Completed</label>
-              <input id="m-work" type="text" value="4 GBP posts + all reviews replied" placeholder="Deliverables completed">
-            </div>
-            <div class="dm-field full">
-              <label for="m-notes">Highlights / Next Month Plan</label>
-              <textarea id="m-notes" rows="2" placeholder="Top keywords ranking, updates deployed, next month focus...">GBP 20/20 service areas active, GA4 &amp; Search Console synced, weekly updates live.</textarea>
-            </div>
+      <div class="dm-grid">
+        <article class="dm-card">
+          <div>
+            <h3>1. Profile &amp; Website Setup</h3>
+            <p class="dm-sub" style="margin-bottom:0;">We optimize your Google Business Profile, categories, local service areas, and deploy a fast SEO/AEO/GEO website on Cloudflare.</p>
           </div>
-
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
-            <button type="button" class="dm-btn-wa" id="btn-send-invoice">Send Invoice on WhatsApp</button>
-            <button type="button" class="dm-btn-blue" id="btn-send-report">Send Monthly Report on WhatsApp</button>
-            <button type="button" class="dm-btn-outline" onclick="window.print()">Print / Save PDF</button>
+        </article>
+        <article class="dm-card">
+          <div>
+            <h3>2. Monthly Performance Report</h3>
+            <p class="dm-sub" style="margin-bottom:0;">Every month you receive a clear summary of Google Search views, customer calls, direction requests, website visits, and work completed.</p>
           </div>
-        </div>
-
-        <div class="dm-panel">
-          <strong style="font-size:15px;color:#0f172a;">Live WhatsApp Preview (Invoice &amp; Plan Report)</strong>
-          <p style="font-size:13px;color:#64748b;margin:4px 0 0;">Automatically updates with the selected plan's deliverables and your collected metrics.</p>
-          <div class="dm-preview" id="preview-invoice"></div>
-          <div class="dm-preview" id="preview-report"></div>
-        </div>
+        </article>
+        <article class="dm-card">
+          <div>
+            <h3>3. Easy Monthly UPI Billing</h3>
+            <p class="dm-sub" style="margin-bottom:0;">Pay monthly via UPI / Razorpay on the 1st of each month with an itemized Masota Corporation invoice.</p>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -339,127 +277,5 @@
 </footer>
 
 <script src="assets/script.js"></script>
-<script>
-  (function () {
-    const PLANS = {
-      Starter: {
-        price: "₹1,499",
-        label: "Starter Plan (GBP Maintenance)",
-        items: [
-          "Google Business Profile Optimization & Monitoring",
-          "2 GBP Update Posts",
-          "Customer Review Replies",
-          "Monthly Call & Map Performance Report"
-        ]
-      },
-      Growth: {
-        price: "₹4,999",
-        label: "Growth Plan (Website + GBP + Local SEO)",
-        items: [
-          "Google Business Profile Optimization + 4 Weekly Posts",
-          "Website Hosting & Maintenance (Cloudflare)",
-          "Local SEO, AEO & GEO Updates",
-          "Google Analytics 4 & Search Console Tracking"
-        ]
-      },
-      Pro: {
-        price: "₹9,999",
-        label: "Pro Plan (Full Domination & Media)",
-        items: [
-          "Everything in Growth + Multi-Page City/Service SEO",
-          "4 Tamil/English Reels or Offer Creatives",
-          "Directory Citations & Local Backlinks",
-          "Merchant Center / Product Feed & Priority Support"
-        ]
-      }
-    };
-
-    const PRESETS = {
-      annai: { name: "Annai 3D Wheel Alignment Centre", phone: "919751778004" },
-      growell: { name: "Growell Multi Brand Mattress Showroom", phone: "919894429466" },
-      yuvan: { name: "Yuvan Furnitures / UVAA", phone: "919894429521" }
-    };
-
-    const el = (id) => document.getElementById(id);
-
-    function buildMessages() {
-      const planKey = el("plan-select").value;
-      const plan = PLANS[planKey];
-      const name = el("client-name").value.trim() || "Valued Client";
-      const month = el("billing-month").value.trim() || "Current Month";
-      const inv = el("invoice-no").value.trim() || "MC-DMC-001";
-      const upi = el("upi-id").value.trim();
-      const due = el("due-date").value.trim() || "Due on 1st";
-
-      const invoiceText = [
-        `*MASOTA CORPORATION — MONTHLY INVOICE*`,
-        `Invoice No: ${inv}`,
-        `Billing Period: ${month}`,
-        `Client: ${name}`,
-        `Plan: ${plan.label}`,
-        `Amount Due: *${plan.price}* (${due})`,
-        ``,
-        `*Included Deliverables:*`,
-        ...plan.items.map((x) => `• ${x}`),
-        upi ? `\n*Pay via UPI:* ${upi}` : `\n*Pay via UPI / GPay / PhonePe* (Reply once paid for receipt)`,
-        `\nThank you for growing with Masota Corporation!`
-      ].join("\n");
-
-      const views = el("m-views").value.trim() || "0";
-      const calls = el("m-calls").value.trim() || "0";
-      const web = el("m-web").value.trim() || "0";
-      const work = el("m-work").value.trim() || "Completed";
-      const notes = el("m-notes").value.trim();
-
-      const reportText = [
-        `*MASOTA CORPORATION — MONTHLY GROWTH REPORT*`,
-        `Client: ${name}`,
-        `Month: ${month} | Plan: ${plan.label} (${plan.price}/mo)`,
-        ``,
-        `*Performance Collected:*`,
-        `• Google Search & Map Views: ${views}`,
-        `• Calls & Directions: ${calls}`,
-        planKey !== "Starter" ? `• Website Visits / Search Clicks: ${web}` : null,
-        `• Work Completed: ${work}`,
-        notes ? `\n*Highlights & Next Month:* ${notes}` : null,
-        `\nQuestions? Reply here anytime — Masota Corporation.`
-      ].filter((line) => line !== null).join("\n");
-
-      el("preview-invoice").textContent = invoiceText;
-      el("preview-report").textContent = reportText;
-      return { invoiceText, reportText };
-    }
-
-    function openWa(text) {
-      const phone = el("client-phone").value.replace(/\D/g, "");
-      const base = phone ? `https://wa.me/${phone}` : "https://wa.me/";
-      window.open(`${base}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-    }
-
-    el("client-preset").addEventListener("change", () => {
-      const p = PRESETS[el("client-preset").value];
-      if (p) {
-        el("client-name").value = p.name;
-        el("client-phone").value = p.phone;
-      }
-      buildMessages();
-    });
-
-    document.querySelectorAll(".select-plan-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        el("plan-select").value = btn.dataset.plan;
-        buildMessages();
-      });
-    });
-
-    ["plan-select", "client-name", "client-phone", "billing-month", "invoice-no", "upi-id", "due-date", "m-views", "m-calls", "m-web", "m-work", "m-notes"]
-      .forEach((id) => el(id).addEventListener("input", buildMessages));
-
-    el("btn-send-invoice").addEventListener("click", () => openWa(buildMessages().invoiceText));
-    el("btn-send-report").addEventListener("click", () => openWa(buildMessages().reportText));
-
-    buildMessages();
-  })();
-</script>
 </body>
 </html>
