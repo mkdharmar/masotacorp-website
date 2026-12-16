@@ -39,7 +39,7 @@ async function resolveQueryFromGoogleLink(input) {
     try {
       const u = new URL(current);
       const qParam = u.searchParams.get("q");
-      if (qParam) return qParam;
+      if (qParam && !u.pathname.includes("share.google")) return qParam;
       const placeMatch = u.pathname.match(/\/maps\/place\/([^/]+)/i);
       if (placeMatch) return decodeURIComponent(placeMatch[1].replace(/\+/g, " "));
 
