@@ -51,11 +51,21 @@ function extractMatches(html, regex, limit = 8) {
 }
 
 async function inspectGbp(apiKey, query, placeId) {
-  if (!apiKey) {
-    return { status: "not_configured", message: "Add GOOGLE_PLACES_API_KEY in Cloudflare Pages environment variables to enable live Google Business Profile lookup." };
-  }
   if (!placeId && !query) {
     return { status: "skipped", message: "Enter a Business Name & City or Google Place ID to inspect Google Business Profile." };
+  }
+  if (!apiKey) {
+    try {
+      const qs = new URLSearchParams();
+      if (query) qs.set("query", query);
+      if (placeId) qs.set("placeId", placeId);
+      const relayRes = await fetchWithTimeout(`https://masota-audit.pages.dev/api/audit?${qs.toString()}`);
+      if (relayRes.ok) {
+        const relayData = await relayRes.json();
+        if (relayData?.gbp) return relayData.gbp;
+      }
+    } catch {}
+    return { status: "not_configured", message: "Live Google Business Profile lookup is temporarily unavailable." };
   }
 
   let resolvedId = (placeId || "").trim();
