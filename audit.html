@@ -74,18 +74,18 @@
       <span class="au-badge">Live Diagnostic &bull; SEO, AEO, GEO &amp; GBP</span>
       <h1>Instant Business Digital Presence Audit</h1>
       <p>
-        Enter any business website URL, business name &amp; city, or Google Place ID to run a real-time check across On-Page SEO, AEO (FAQs), GEO (`llms.txt` &amp; coordinates), GA4, Search Console, Phone/WhatsApp, Instagram, LinkedIn, and Google Business Profile.
+        Enter any <strong>Business Name &amp; City</strong> (or Google Share link), <strong>Website URL</strong>, or <strong>Google Place ID</strong>. Works even if a business has no website yet — we audit their Google Business Profile, reviews, website readiness, SEO, AEO, GEO, and social channels.
       </p>
 
       <div class="au-search-card no-print">
         <form class="au-form" id="audit-form">
           <div class="au-field">
-            <label for="audit-url">Website URL</label>
-            <input id="audit-url" type="text" placeholder="https://example.com" required>
+            <label for="audit-query">Business Name &amp; City / Share Link</label>
+            <input id="audit-query" type="text" placeholder="e.g. Chandru Clicks Photography, Trichy">
           </div>
           <div class="au-field">
-            <label for="audit-query">Business Name &amp; City (Optional)</label>
-            <input id="audit-query" type="text" placeholder="Business Name, City">
+            <label for="audit-url">Website URL (Optional)</label>
+            <input id="audit-url" type="text" placeholder="https://example.com (optional)">
           </div>
           <div class="au-field">
             <label for="audit-place-id">Google Place ID (Optional)</label>
@@ -208,7 +208,9 @@
 
         document.getElementById("score-pct").textContent = `${data.score}%`;
         document.getElementById("score-detail").textContent = `${data.passed} of ${data.total} checks passed`;
-        document.getElementById("audited-target").textContent = data.websiteSummary ? `Audited: ${data.websiteSummary.url} (HTTP ${data.websiteSummary.httpStatus})` : "Audited";
+        document.getElementById("audited-target").textContent = data.websiteSummary
+          ? `Audited: ${data.websiteSummary.url} (HTTP ${data.websiteSummary.httpStatus})`
+          : (data.gbp && data.gbp.name ? `Audited GBP: ${data.gbp.name}` : "Audited");
 
         document.getElementById("checks-list").innerHTML = (data.checks || []).map((c) => `
           <div class="au-check-row">

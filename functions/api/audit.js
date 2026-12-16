@@ -24,6 +24,35 @@ function normalizeUrl(raw) {
   }
 }
 
+function isSocialOrDirectoryUrl(urlStr) {
+  return /(instagram\.com|facebook\.com|justdial\.com|indiamart\.com|sulekha\.com|linktr\.ee|youtube\.com|wa\.me|whatsapp\.com)/i.test(urlStr || "");
+}
+
+function isGoogleShareUrl(str) {
+  return /^https?:\/\/(share\.google|maps\.app\.goo\.gl|goo\.gl\/maps|www\.google\.com\/maps)/i.test((str || "").trim());
+}
+
+async function resolveQueryFromGoogleLink(input) {
+  const s = (input || "").trim();
+  if (!isGoogleShareUrl(s)) return s;
+  try {
+    const res = await fetchWithTimeout(s, { redirect: "follow" }, 6000);
+    const finalUrl = res.url || s;
+    const u = new URL(finalUrl);
+    const qParam = u.searchParams.get("q");
+    if (qParam) return qParam;
+    const placeMatch = u.pathname.match(/\/maps\/place\/([^/]+)/i);
+    if (placeMatch) return decodeURIComponent(placeMatch[1].replace(/\+/g, " "));
+    const html = await res.text();
+    const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
+    if (titleMatch) {
+      const cleaned = titleMatch[1].replace(/\s*[-|]\s*Google.*$/i, "").trim();
+      if (cleaned && cleaned.length > 2) return cleaned;
+    }
+  } catch {}
+  return s;
+}
+
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
@@ -69,7 +98,8 @@ async function inspectGbp(apiKey, query, placeId) {
   }
 
   let resolvedId = (placeId || "").trim();
-  if (!resolvedId && query) {
+  const resolvedQuery = await resolveQueryFromGoogleLink(query);
+  if (!resolvedId && resolvedQuery) {
     const searchRes = await fetchWithTimeout("https://places.googleapis.com/v1/places:searchText", {
       method: "POST",
       headers: {
@@ -77,7 +107,7 @@ async function inspectGbp(apiKey, query, placeId) {
         "X-Goog-Api-Key": apiKey,
         "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress"
       },
-      body: JSON.stringify({ textQuery: query })
+      body: JSON.stringify({ textQuery: resolvedQuery })
     });
     if (!searchRes.ok) {
       return { status: "error", message: `Places search failed (HTTP ${searchRes.status})` };
@@ -169,9 +199,13 @@ export async function onRequest({ request, env }) {
     }
   }
 
-  const parsedUrl = normalizeUrl(rawUrl);
-  if (!parsedUrl && !query && !placeId) {
-    return new Response(JSON.stringify({ error: "Provide a valid Website URL, Business Name & City, or Google Place ID." }), { status: 400, headers });
+  if (isGoogleShareUrl(rawUrl) && !query) {
+    query = rawUrl;
+    rawUrl = "";
+  }
+
+  if (!rawUrl && !query && !placeId) {
+    return new Response(JSON.stringify({ error: "Enter a Business Name & City, Google Share link, Website URL, or Google Place ID." }), { status: 400, headers });
   }
 
   const checks = [];
@@ -187,6 +221,37 @@ export async function onRequest({ request, env }) {
     googleMaps: []
   };
 
+  const addCheck = (group, label, passed, detail, rec) => {
+    checks.push({ group, label, passed: Boolean(passed), detail });
+    if (!passed && rec) recommendations.push(rec);
+  };
+
+  const gbp = await inspectGbp(env?.GOOGLE_PLACES_API_KEY, query, placeId);
+  if (gbp.status === "ok") {
+    addCheck("Google Business Profile", "GBP Profile Verified & Live", true, `${gbp.name} (${gbp.rating || "No rating"} ★, ${gbp.reviewCount} reviews)`);
+    addCheck("Google Business Profile", "GBP Phone Number Set", Boolean(gbp.phone), gbp.phone || "Missing", "Add your primary business phone number to Google Business Profile.");
+    addCheck("Google Business Profile", "GBP Opening Hours & Photos", gbp.hasHours && gbp.photoCount > 0, `Hours: ${gbp.hasHours ? "Yes" : "No"}, Photos: ${gbp.photoCount}`, "Ensure business hours and fresh shop/work photos are updated weekly.");
+
+    const hasOfficialSite = Boolean(gbp.website) && !isSocialOrDirectoryUrl(gbp.website);
+    addCheck(
+      "Google Business Profile",
+      "Official Business Website Linked",
+      hasOfficialSite,
+      gbp.website ? (hasOfficialSite ? gbp.website : `Social/Directory only (${gbp.website})`) : "No website linked",
+      "Build a dedicated fast SEO/AEO/GEO website and link it on your Google Business Profile to rank #1 on Google Search."
+    );
+
+    if (gbp.phone) socialAndContact.phones.push(gbp.phone);
+    if (gbp.mapsUrl) socialAndContact.googleMaps.push(gbp.mapsUrl);
+    if (gbp.website && /instagram\.com/i.test(gbp.website)) socialAndContact.instagram.push(gbp.website);
+    if (gbp.website && /facebook\.com/i.test(gbp.website)) socialAndContact.facebook.push(gbp.website);
+
+    if (!rawUrl && hasOfficialSite) {
+      rawUrl = gbp.website;
+    }
+  }
+
+  const parsedUrl = normalizeUrl(rawUrl);
   let websiteSummary = null;
 
   if (parsedUrl) {
@@ -223,19 +288,14 @@ export async function onRequest({ request, env }) {
     const hasSitemap = sitemapRes.status === "fulfilled" && sitemapRes.value.ok;
     const hasLlms = llmsRes.status === "fulfilled" && llmsRes.value.ok;
 
-    socialAndContact.phones = extractMatches(html, /tel:[+\d\s()-]{7,20}/gi);
-    socialAndContact.whatsapp = extractMatches(html, /https?:\/\/(wa\.me|api\.whatsapp\.com)\/[^\s"'<>]+/gi);
-    socialAndContact.emails = extractMatches(html, /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g).filter((e) => !e.endsWith(".png") && !e.endsWith(".jpg"));
-    socialAndContact.instagram = extractMatches(html, /https?:\/\/(www\.)?instagram\.com\/[^\s"'<>]+/gi);
-    socialAndContact.linkedin = extractMatches(html, /https?:\/\/([a-z]+\.)?linkedin\.com\/[^\s"'<>]+/gi);
-    socialAndContact.facebook = extractMatches(html, /https?:\/\/(www\.)?facebook\.com\/[^\s"'<>]+/gi);
-    socialAndContact.youtube = extractMatches(html, /https?:\/\/(www\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+/gi);
-    socialAndContact.googleMaps = extractMatches(html, /https?:\/\/(www\.)?(google\.com\/maps|maps\.app\.goo\.gl)[^\s"'<>]+/gi);
-
-    const addCheck = (group, label, passed, detail, rec) => {
-      checks.push({ group, label, passed: Boolean(passed), detail });
-      if (!passed && rec) recommendations.push(rec);
-    };
+    socialAndContact.phones.push(...extractMatches(html, /tel:[+\d\s()-]{7,20}/gi));
+    socialAndContact.whatsapp.push(...extractMatches(html, /https?:\/\/(wa\.me|api\.whatsapp\.com)\/[^\s"'<>]+/gi));
+    socialAndContact.emails.push(...extractMatches(html, /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g).filter((e) => !e.endsWith(".png") && !e.endsWith(".jpg")));
+    socialAndContact.instagram.push(...extractMatches(html, /https?:\/\/(www\.)?instagram\.com\/[^\s"'<>]+/gi));
+    socialAndContact.linkedin.push(...extractMatches(html, /https?:\/\/([a-z]+\.)?linkedin\.com\/[^\s"'<>]+/gi));
+    socialAndContact.facebook.push(...extractMatches(html, /https?:\/\/(www\.)?facebook\.com\/[^\s"'<>]+/gi));
+    socialAndContact.youtube.push(...extractMatches(html, /https?:\/\/(www\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+/gi));
+    socialAndContact.googleMaps.push(...extractMatches(html, /https?:\/\/(www\.)?(google\.com\/maps|maps\.app\.goo\.gl)[^\s"'<>]+/gi));
 
     addCheck("Website & SEO", "HTTPS & Live HTTP 200", okPage && parsedUrl.protocol === "https:", okPage ? `HTTP ${pageStatus}` : `Failed (${pageStatus || "Unreachable"})`, "Ensure website loads over HTTPS with HTTP 200.");
     addCheck("Website & SEO", "SEO Title Tag", title.length >= 15, title ? `${title.length} chars` : "Missing", "Add a descriptive 50–65 character <title> tag with city & service keywords.");
@@ -262,13 +322,13 @@ export async function onRequest({ request, env }) {
       hasSitemap,
       hasLlms
     };
+  } else if (gbp.status === "ok") {
+    addCheck("Website & SEO", "Dedicated Business Website", false, "Not built yet", "Launch a fast Cloudflare website with Local SEO, AEO (FAQ), GEO (llms.txt), GA4, and Search Console.");
+    addCheck("Tracking", "Google Analytics 4 & Search Console", false, "Requires business website", "Connect GA4 and Search Console once your website is live.");
   }
 
-  const gbp = await inspectGbp(env?.GOOGLE_PLACES_API_KEY, query, placeId);
-  if (gbp.status === "ok") {
-    checks.push({ group: "Google Business Profile", label: "GBP Listing Found", passed: true, detail: `${gbp.name} (${gbp.rating || "No rating"} ★, ${gbp.reviewCount} reviews)` });
-    checks.push({ group: "Google Business Profile", label: "GBP Phone & Website Set", passed: Boolean(gbp.phone && gbp.website), detail: `Phone: ${gbp.phone || "Missing"}, Web: ${gbp.website || "Missing"}` });
-    checks.push({ group: "Google Business Profile", label: "GBP Opening Hours & Photos", passed: gbp.hasHours && gbp.photoCount > 0, detail: `Hours: ${gbp.hasHours ? "Yes" : "No"}, Photos: ${gbp.photoCount}` });
+  for (const k of Object.keys(socialAndContact)) {
+    socialAndContact[k] = Array.from(new Set(socialAndContact[k]));
   }
 
   const total = checks.length;
