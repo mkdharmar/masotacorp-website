@@ -33,24 +33,32 @@ function isGoogleShareUrl(str) {
 }
 
 async function resolveQueryFromGoogleLink(input) {
-  const s = (input || "").trim();
-  if (!isGoogleShareUrl(s)) return s;
-  try {
-    const res = await fetchWithTimeout(s, { redirect: "follow" }, 6000);
-    const finalUrl = res.url || s;
-    const u = new URL(finalUrl);
-    const qParam = u.searchParams.get("q");
-    if (qParam) return qParam;
-    const placeMatch = u.pathname.match(/\/maps\/place\/([^/]+)/i);
-    if (placeMatch) return decodeURIComponent(placeMatch[1].replace(/\+/g, " "));
-    const html = await res.text();
-    const titleMatch = html.match(/<title[^>]*>([^<]+)<\/title>/i);
-    if (titleMatch) {
-      const cleaned = titleMatch[1].replace(/\s*[-|]\s*Google.*$/i, "").trim();
-      if (cleaned && cleaned.length > 2) return cleaned;
+  let current = (input || "").trim();
+  if (!isGoogleShareUrl(current)) return current;
+  for (let hop = 0; hop < 4; hop++) {
+    try {
+      const u = new URL(current);
+      const qParam = u.searchParams.get("q");
+      if (qParam) return qParam;
+      const placeMatch = u.pathname.match(/\/maps\/place\/([^/]+)/i);
+      if (placeMatch) return decodeURIComponent(placeMatch[1].replace(/\+/g, " "));
+
+      const res = await fetchWithTimeout(
+        current,
+        {
+          redirect: "manual",
+          headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" }
+        },
+        5000
+      );
+      const loc = res.headers.get("location");
+      if (!loc) break;
+      current = new URL(loc, current).toString();
+    } catch {
+      break;
     }
-  } catch {}
-  return s;
+  }
+  return current;
 }
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
