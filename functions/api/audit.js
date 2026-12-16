@@ -131,6 +131,8 @@ async function inspectGbp(apiKey, query, placeId) {
     "id",
     "displayName",
     "formattedAddress",
+    "addressComponents",
+    "location",
     "nationalPhoneNumber",
     "websiteUri",
     "rating",
@@ -155,11 +157,15 @@ async function inspectGbp(apiKey, query, placeId) {
     return { status: "error", message: `Places details failed (HTTP ${detailRes.status})` };
   }
   const p = await detailRes.json();
-  return {
+  const localityComp = (p.addressComponents || []).find((c) => (c.types || []).includes("locality"));
+  const locality = localityComp?.longText || (p.formattedAddress || "").split(",").slice(-3, -2)[0]?.trim() || "";
+  const gbpResult = {
     status: "ok",
     placeId: p.id || resolvedId,
     name: p.displayName?.text || "",
     category: p.primaryTypeDisplayName?.text || "",
+    locality,
+    location: p.location || null,
     address: p.formattedAddress || "",
     phone: p.nationalPhoneNumber || "",
     website: p.websiteUri || "",
@@ -175,6 +181,52 @@ async function inspectGbp(apiKey, query, placeId) {
       text: r.text?.text || ""
     }))
   };
+
+  if (gbpResult.category && (gbpResult.locality || gbpResult.location)) {
+    try {
+      const compQuery = `${gbpResult.category} ${gbpResult.locality}`.trim();
+      const body = { textQuery: compQuery, maxResultCount: 6 };
+      if (gbpResult.location?.latitude && gbpResult.location?.longitude) {
+        body.locationBias = {
+          circle: {
+            center: { latitude: gbpResult.location.latitude, longitude: gbpResult.location.longitude },
+            radius: 15000.0
+          }
+        };
+      }
+      const compRes = await fetchWithTimeout("https://places.googleapis.com/v1/places:searchText", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": apiKey,
+          "X-Goog-FieldMask": "places.id,places.displayName,places.rating,places.userRatingCount,places.websiteUri,places.googleMapsUri"
+        },
+        body: JSON.stringify(body)
+      });
+      if (compRes.ok) {
+        const compData = await compRes.json();
+        const places = compData?.places || [];
+        let yourRank = null;
+        const list = places.map((c, idx) => {
+          const rank = idx + 1;
+          const isSelf = c.id === gbpResult.placeId;
+          if (isSelf) yourRank = rank;
+          return {
+            rank,
+            name: c.displayName?.text || "",
+            rating: c.rating ?? null,
+            reviewCount: c.userRatingCount ?? 0,
+            website: c.websiteUri || "",
+            mapsUrl: c.googleMapsUri || "",
+            isSelf
+          };
+        });
+        gbpResult.competitors = { status: "ok", queryUsed: compQuery, yourRank, list };
+      }
+    } catch {}
+  }
+
+  return gbpResult;
 }
 
 export async function onRequest({ request, env }) {

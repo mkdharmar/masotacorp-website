@@ -130,6 +130,15 @@
         </article>
       </div>
 
+      <article class="au-card" style="margin-top:20px;" id="comp-card" hidden>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:18px;color:#0f172a;">Local Competitors &amp; Google Maps Ranking</h2>
+          <span id="comp-rank-badge" style="font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;background:#eff6ff;color:#2563eb;"></span>
+        </div>
+        <div id="comp-query" style="font-size:13px;color:#64748b;margin-bottom:10px;"></div>
+        <div id="comp-list" style="overflow-x:auto;"></div>
+      </article>
+
       <article class="au-card" style="margin-top:20px;" id="rec-card">
         <h2 style="margin:0 0 12px;font-size:18px;color:#0f172a;">Priority Recommendations</h2>
         <ul id="rec-list" style="margin:0;padding-left:20px;color:#334155;font-size:14.5px;line-height:1.7;"></ul>
@@ -246,6 +255,40 @@
           `;
         } else {
           gbpBox.innerHTML = `<div style="color:#475569;">${esc(g.message || "Enter a Business Name & City or Place ID to inspect Google Business Profile.")}</div>`;
+        }
+
+        const compCard = document.getElementById("comp-card");
+        const comp = g.competitors;
+        if (comp && comp.list && comp.list.length) {
+          document.getElementById("comp-rank-badge").textContent = comp.yourRank ? `Your Google Rank: #${comp.yourRank}` : "Outside Top 6";
+          document.getElementById("comp-query").textContent = `Live Google search order for "${comp.queryUsed}"`;
+          document.getElementById("comp-list").innerHTML = `
+            <table style="width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px;">
+              <thead>
+                <tr style="border-bottom:1px solid #e2e8f0;text-align:left;color:#475569;">
+                  <th style="padding:8px;">Rank</th>
+                  <th style="padding:8px;">Business</th>
+                  <th style="padding:8px;">Rating</th>
+                  <th style="padding:8px;">Reviews</th>
+                  <th style="padding:8px;">Website</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${comp.list.map((c) => `
+                  <tr style="border-bottom:1px solid #f1f5f9;${c.isSelf ? "background:#eff6ff;font-weight:600;" : ""}">
+                    <td style="padding:8px;">#${c.rank}</td>
+                    <td style="padding:8px;">${esc(c.name)} ${c.isSelf ? '<span style="color:#2563eb;">(You)</span>' : ""}</td>
+                    <td style="padding:8px;">${c.rating !== null ? `${esc(c.rating)} &#9733;` : "—"}</td>
+                    <td style="padding:8px;">${esc(c.reviewCount)}</td>
+                    <td style="padding:8px;">${c.website ? '<span style="color:#16a34a;">Yes</span>' : '<span style="color:#dc2626;">Missing</span>'}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `;
+          compCard.hidden = false;
+        } else {
+          compCard.hidden = true;
         }
 
         const recs = data.recommendations || [];
